@@ -1,4 +1,7 @@
 
+### 定義
+
+Generics使えると思うがバージョンによるので直に書く。
 
 ```golang
 
@@ -60,3 +63,6 @@ mChairCache.Set(insertChart.ID, insertChart)
 mChairCache.Remove(int64(id))
 
 ```
+
+
+TODO : 複数を一気にmapに突っ込む処理を追加しておく
