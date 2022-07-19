@@ -69,46 +69,17 @@ process_config:
 
 ## datadog APMまとめ
 
-必要なパッケージを取得
-```
-go get gopkg.in/DataDog/dd-trace-go.v1
-go get gopkg.in/DataDog/dd-trace-go.v1/tracer
-go get gopkg.in/DataDog/dd-trace-go.v1/contrib
-go get package github.com/DataDog/dd-trace-go/contrib/jmoiron/sqlx
-go get github.com/labstack/echo/v4
-go get github.com/labstack/echo/v4/middleware
-```
-
-```sh
-# dd-trace-go
-$ go get gopkg.in/DataDog/dd-trace-go.v1
-$ go get gopkg.in/DataDog/dd-trace-go.v1/tracer
-$ go get gopkg.in/DataDog/dd-trace-go.v1/contrib
-
-# 今回はsqlが sqlxだったのでこれでOK。実装によって変える必要があるかも。
-$ go get package github.com/DataDog/dd-trace-go/contrib/jmoiron/sqlx
-
-
-# echoはv3とv4で微妙にインターフェースが違うので、明示的にgo getしなおす。
-# main.go側で v3のecho関連を読んでいる場合、incompatibleでv3が入ってくるかもしれないので注意。
-$ go get github.com/labstack/echo/v4
-$ go get github.com/labstack/echo/v4/middleware
-
-```
-
-
 アプリケーション内に追加
 ```go
 import (
-	// echo
-	"github.com/labstack/echo/v4"
-	emiddleWarev4 "github.com/labstack/echo/v4/middleware"
-	pechov4 "gopkg.in/DataDog/dd-trace-go.v1/contrib/labstack/echo.v4"
-
-	// sqlx
-	"github.com/jmoiron/sqlx"
 	sqltrace "gopkg.in/DataDog/dd-trace-go.v1/contrib/database/sql"
 	sqlxtrace "gopkg.in/DataDog/dd-trace-go.v1/contrib/jmoiron/sqlx"
+        // echoは問題のバージョンによって切り替えれば良い。v3とv4でinterfaceが違うので、注意
+	pechov3 "gopkg.in/DataDog/dd-trace-go.v1/contrib/labstack/echo"
+	// pechov4 "gopkg.in/DataDog/dd-trace-go.v1/contrib/labstack/echo.v4"
+	"gopkg.in/DataDog/dd-trace-go.v1/ddtrace/tracer"
+        // v4の場合はmiddlewareを明示的にimportしないとぶつかるかも
+	// emiddleWarev4 "github.com/labstack/echo/v4/middleware"
 )
 
 // main
@@ -116,7 +87,8 @@ func main() {
 	
 	// mainの先頭でtracerを設定。
 	tracer.Start(
-		tracer.WithDebugMode(true),
+                // DebugMode trueにしていると、ログが大量にでてしまう。
+		tracer.WithDebugMode(false),
 		tracer.WithRuntimeMetrics(),
 	)
 	defer tracer.Stop()
@@ -155,11 +127,13 @@ DD_RUNTIME_METRICS_ENABLED=true
 ```
 
 
-go mod tidyしておく。
+アプリ側に書いた後にgo mod tidyすれば、go.mod なども更新してくれるはず。
 ```shell
 $ go mod tidy
-
 ```
+
+アプリをビルドする側でうまくビルドできないときは、ビルド前にgo mod tidyしたほうがいいかもしれない。
+
 
 datadogのtracerはデフォルトではONになっているはず。以下のファイルをtailして確認してみる。
 ```sh
