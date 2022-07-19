@@ -55,6 +55,35 @@ confに書いても効かない場合は、systemdの起動オプションで入
 - refs : [MySQL 8 の `log_bin` を OFF にする方法 - Qiita](https://qiita.com/dounokouno/items/d1fb688269420a9b5c23)
 
 
+### mysql/mariaDBでgenerated Columnする
+
+こんな感じで、 xxx AS (xxx) とすれば多分できる.
+
+isuumo問題で、mariaDBのときにGeneratedColumnしようとしたら、 NOT NULL 成約をうまく追加できなかった。調査しておいたほうがいいかも。
+
+```sql
+    popularity_desc INTEGER AS (-popularity),
+    `point`     POINT AS (ST_GeomFromText(CONCAT("POINT(", latitude, " ", longitude, ")"), 4326)) STORED
+```
+
+```sql
+    popularity_desc INTEGER AS (-popularity) NOT NULL,
+    `point`     POINT AS (POINT(latitude, longitude)) STORED NOT NULL
+```
+
+xxx GENERATED ALWAYS AS...  としても生成できるみたい。
+```sql
+    p geometry GENERATED ALWAYS AS (ST_GeomFromText(CONCAT("POINT(",latitude," ",longitude,")"),4326))
+```
+
+### 空間INDEX
+
+空間Indexを使うときは、SRIDを指定しないとIndexがうまく効かないらしい。
+デフォルトで4326になる、とかいう話をみかけたが指定しておいたほうがいいかもしれない。
+
+
+- refs : [MySQL8系でGeometry型を使うときはSRIDを指定しないとインデックスが有効にならない話 - Qiita](https://qiita.com/ozo360/items/071c5df6cfe73ca96f6f)
+
 
 ## 参考リンク
 
