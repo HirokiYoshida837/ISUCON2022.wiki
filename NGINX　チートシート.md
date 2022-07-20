@@ -1,6 +1,8 @@
 
 ### 静的ファイルをブラウザ側でキャッシュさせる
 
+※ためしたらうまくいかなかった。微妙かも。
+
 ```nginx
   server {
     location ~ .*\.(htm|html|css|js|jpg|png|gif|ico) {
@@ -34,4 +36,15 @@ server {
         return 503;
     }
 }
+```
+
+### netdataなどをみれるようにする
+
+```nginx
+        location /_netdata/isucon11q-2/ {
+            access_log off;
+            rewrite /_netdata/isucon11q-2/(.*) /$1 break;
+            proxy_pass http://192.168.0.12:19999;
+        }
+
 ```
