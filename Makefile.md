@@ -43,3 +43,32 @@ bench:
 	./bench
 
 ```
+
+
+
+```makefile
+BUILD_DIR:=/home/isucon/webapp/go
+BIN_NAME:=isucondition
+
+
+.PHONY: build
+build:
+	cd $(BUILD_DIR); \
+	go build -o $(BIN_NAME)
+
+.PHONY: deploy
+deploy: build
+	sudo systemctl restart nginx; \
+	sudo systemctl restart mysql.service; \
+	sudo systemctl restart $(BIN_NAME).go.service
+
+
+.PHONY: gitpullmain
+gitpullmain:
+	git fetch --all
+	git checkout main
+	git reset --hard
+	git pull origin main
+
+
+```
